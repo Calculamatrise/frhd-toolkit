@@ -1,4 +1,5 @@
 if (!self.ThirdPartyStyleManager) {
+	const domReady = new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
 	class ThirdPartyStyleManager extends EventTarget {
 		#globalStyle = document.head.appendChild(Object.assign(document.createElement('style'), { id: 'third-party-style-manager.global-style' }));
 		app = null;
@@ -118,9 +119,8 @@ if (!self.ThirdPartyStyleManager) {
 
 	Object.defineProperty(self, 'ThirdPartyStyleManager', { value: ThirdPartyStyleManager });
 
-	document.addEventListener('DOMContentLoaded', function() {
-		Object.defineProperty(self, 'GameStyleManager', {
+	domReady.then(() =>
+		Object.defineProperty(globalThis, "GameStyleManager", {
 			value: new ThirdPartyStyleManager(window.Application)
-		})
-	}, { once: true, passive: true });
+		}));
 }

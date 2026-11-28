@@ -1,21 +1,20 @@
 export default new Proxy(class {
 	static async request(path, options = {}) {
-		let searchParams = new URLSearchParams(path.replace(/[^?]*/, match => {
+		const searchParams = new URLSearchParams(path.replace(/[^?]*/, match => {
 			path = match;
 			return ''
 		}));
-		searchParams.set('ajax', true);
-		searchParams.set('t_1', 'ref');
-		searchParams.set('t_2', 'desk');
+		searchParams.set("ajax", true);
+		searchParams.set("t_1", "ref");
+		searchParams.set("t_2", "desk");
 		if ((!options.method || /^get$/i.test(options.method)) && options.body instanceof URLSearchParams) {
-			for (let [key, value] of options.body.entries()) {
+			for (let [key, value] of options.body.entries())
 				searchParams.set(key, value);
-			}
 
 			delete options.body;
 		}
 
-		let res = await fetch(`https://www.freeriderhd.com${path}?${searchParams}`, Object.assign({
+		const res = await fetch(`https://www.freeriderhd.com${path}?${searchParams}`, Object.assign({
 			headers: { 'Content-Type': "application/x-www-form-urlencoded" }
 		}, options)).then(r => r.json());
 		if (res.result === false || /^page\snot\sfound/i.test(res.app_title))
@@ -93,9 +92,8 @@ export default new Proxy(class {
 	}
 }, {
 	get(target, property) {
-		if (property in target) {
+		if (property in target)
 			return Reflect.get(...arguments);
-		}
 
 		return (function(path, body) {
 			return target.request(path, {

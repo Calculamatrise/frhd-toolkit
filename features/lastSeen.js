@@ -1,11 +1,5 @@
-{
-
-let currentUserRegex = null;
 toolkit.modules.register('lastSeen', async function() {
-	if (!location.pathname.startsWith('/u/')) return;
-	if (!currentUserRegex)
-		currentUserRegex = new RegExp(`^/u/${Application.settings.user.u_name}\\b`);
-	if (location.pathname.match(currentUserRegex)) return;
+	if (!location.pathname.startsWith('/u/') || Application.settings.user?.u_name === Application.router.current_view.username) return;
 
 	const { friends, is_profile_owner } = await fetch(location.pathname + '?ajax').then(r => r.json());
 	if (is_profile_owner || (friends.friend_cnt ?? friends.friends_data.length) == 0) return;
@@ -39,5 +33,3 @@ toolkit.modules.register('lastSeen', async function() {
 	key.style.setProperty('user-select', 'none');
 	span.prepend(key)
 })
-
-}

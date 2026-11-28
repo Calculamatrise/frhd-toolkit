@@ -1,6 +1,7 @@
 export default {
 	accountManager: false,
 	achievementMonitor: true,
+	befriendFromProfile: true,
 	bestRaceDate: true,
 	contextMenu: true,
 	developerMode: false,

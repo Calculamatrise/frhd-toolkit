@@ -30,13 +30,12 @@ toolkit.modules.register('featuredGhosts', function() {
 });
 
 async function fetchFeaturedGhosts({ force } = {}) {
-	const KEY = toolkit.keyify('featured_ghosts');
+	const KEY = toolkit.keyify("featured_ghosts");
 	let cache = sessionStorage.getItem(KEY);
-	if (cache && !force) {
+	if (cache && !force)
 		return JSON.parse(cache);
-	}
 
-	let data = await fetch("https://raw.githubusercontent.com/calculamatrise/frhd-featured-ghosts/master/data.json").then(r => r.json());
+	const data = await fetch("https://raw.githubusercontent.com/freeridercommunity/featured-ghosts/master/data.json").then(r => r.json());
 	sessionStorage.setItem(KEY, JSON.stringify(data));
 	return data
 }

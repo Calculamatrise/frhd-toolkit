@@ -48,12 +48,22 @@ if (!self.toolkit) {
 		}},
 		createElement: {value: function createElement(type, options = {}) {
 			const callback = arguments[arguments.length - 1];
-			const element = document.createElement(type.replace(/[\.#].+/g, ''));
-			const matchId = type.match(/(?<=#)([^\.]+((?<=\\)\.)?)+/);
+			const element = document.createElement(type.replace(/[.#\[].*$/g, ''));
+			const matchId = type.match(/(?<=#)([^\.\[]+((?<=\\)\.)?)+/);
 			null !== matchId && (element.setAttribute('id', matchId[0].replace(/\\/g, '')),
 			type = type.replace('#' + matchId[0], ''));
-			const classList = type.match(/(?<=\.)([^\.#]+((?<=\\)\.)?)+/g);
+			const classList = type.match(/(?<=\.)([^\.#\[]+((?<=\\)\.)?)+/g);
 			null !== classList && element.classList.add(...classList.map(name => name.replace(/\\/g, '')));
+			const dataset = type.match(/(?<=\[)([^=\]]+)=?(?:['"]?([^\]]+)['"]?)?(?=\])/g);
+			if (dataset !== null) {
+				for (const match of dataset) {
+					let [key, value] = match.split('=');
+					if (value.startsWith('"') && value.endsWith('"') ||
+						value.startsWith('\'') && value.endsWith('\''))
+						value = value.slice(1, -1);
+					element.setAttribute(key, value ?? '');
+				}
+			}
 			if ('innerText' in options) {
 				element.innerText = options.innerText,
 				delete options.innerText;
@@ -66,8 +76,8 @@ if (!self.toolkit) {
 							element.append(...options[attribute]);
 						} else if (/^classlist$/i.test(attribute))
 							element.classList.add(...options[attribute]);
-					} else if (/^(dataset|style)$/i.test(attribute))
-						Object.assign(element[attribute.toLowerCase()], options[attribute]);
+					} else if (/^(data(?:set)?|style)$/i.test(attribute))
+						Object.assign(element[attribute === "data" ? "dataset" : attribute.toLowerCase()], options[attribute]);
 					else continue;
 				} else if (typeof options[attribute] == 'function') {
 					if (/^mutation$/i.test(attribute)) {
@@ -250,10 +260,9 @@ if (!self.toolkit) {
 			return !isTas
 		}},
 		waitForElm: {value: function waitForElm(selector, limit) {
+			const exists = document.querySelector(selector);
+			if (exists) return Promise.resolve(exists);
 			return new Promise((resolve, reject) => {
-				let element = document.querySelector(selector);
-				if (element)
-					return resolve(element);
 				new MutationObserver((mutations, observer) => {
 					if (!mutations.find(({ addedNodes }) => addedNodes.length > 0)) return;
 					element = document.querySelector(selector);

@@ -356,6 +356,43 @@ document.addEventListener('contextmenu', async function(event) {
 		ContextMenu.create(options, event);
 		return;
 	}
+
+	let creatorTrack = event.target.closest("[data-fr-track='1']");
+	if (creatorTrack != null) {
+		event.preventDefault();
+
+		// const trackData = creatorTrack.dataset;
+		const parseId = () => creatorTrack.querySelector(".name")?.href.match(/(?<=\/t\/)(\d+)(?=[-\/]|$)/)?.[0];
+		const options = [{
+			name: 'Copy Title',
+			click: () => navigator.clipboard.writeText(creatorTrack.querySelector(".name")?.innerText)
+		}];
+
+		/* Application.settings.user.u_id == trackData.author_id */
+		creatorTrack.querySelector(".author")?.textContent === Application.settings.user.d_name && (options.push({
+			name: 'Download',
+			click: () => toolkit.downloadTrack(parseId())
+		}, toolkit.isUserModerator(Application.settings.user) || {
+			name: 'Delete',
+			styles: ['danger'],
+			click: async () => {
+				confirm('Are you sure you want to hide your track?\nThis action can only be reversed by a moderator.') && await toolkit.externalApi(`tracks/${parseId()}`, 'DELETE')
+					.then(r => {
+						const hiddenTracks = new Set(toolkit.storage.getEntry('hiddenTracks') || []);
+						hiddenTracks.add(parseId());
+						toolkit.storage.setEntry('hiddenTracks', Array.from(hiddenTracks));
+						console.log(r.message)
+					})
+			}
+		}));
+
+		toolkit.config.get('developerMode') && options.push({ type: 'hr' }, {
+			name: 'Copy Track Id',
+			click: () => navigator.clipboard.writeText(parseId())
+		});
+		ContextMenu.create(options, event);
+		return;
+	}
 });
 
 async function buildUserContextMenu(data) {
